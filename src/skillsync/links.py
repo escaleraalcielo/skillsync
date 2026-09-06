@@ -115,12 +115,20 @@ def backup_entry(
 
 
 def remove_entry(entry_path: Path) -> None:
-    """Remove a link/junction entry (content lives in the SSOT)."""
-    if entry_path.is_symlink() or entry_path.is_dir():
-        # rmdir unlinks a junction/symlink-to-dir without touching content.
+    """Remove a link/junction entry (content lives in the SSOT).
+
+    Order matters: on POSIX, ``is_dir()`` follows symlinks, so a
+    directory-symlink must be unlinked, never rmdir'ed. Windows
+    junctions are not symlinks (is_symlink is False) and rmdir unlinks
+    them, which is why this worked locally before the symlink branch.
+    """
+    if entry_path.is_symlink():
+        entry_path.unlink()
+        return
+    if entry_path.is_dir():
         os.rmdir(entry_path)
-    else:
-        entry_path.unlink(missing_ok=True)
+        return
+    entry_path.unlink(missing_ok=True)
 
 
 def prune_backups(backup_dir: Path, skill: str, keep: int) -> list[Path]:
