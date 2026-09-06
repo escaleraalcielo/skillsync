@@ -19,6 +19,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install
-        run: pip install -e .
+        run: pip install -e . pytest
       - name: Test
         run: pytest -q
